@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import './App.css'
 import Summary from './Summary'
+import ExpenseChart from './ExpenseChart'
 import AddTransaction from './AddTransaction'
 import TransactionList from './TransactionList'
 
@@ -32,6 +33,8 @@ function App() {
       <p className="subtitle">Track your income and expenses</p>
 
       <Summary transactions={transactions} />
+
+      <ExpenseChart transactions={transactions} />
 
       <AddTransaction categories={categories} onAdd={handleAdd} />
 

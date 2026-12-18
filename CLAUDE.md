@@ -20,11 +20,12 @@ There is no test framework or test script configured.
 
 ## Architecture
 
-- Stack: React 19 + Vite 7, plain JavaScript (JSX), ES modules. No router, no state library, no backend, no persistence.
+- Stack: React 19 + Vite 7, plain JavaScript (JSX), ES modules. Recharts is the only extra runtime dependency (for charts). No router, no state library, no backend, no persistence.
 - `src/main.jsx` mounts `<App />` in `StrictMode`. `src/index.css` holds global styles; `src/App.css` holds component styles.
 - Components live flat in `src/` (one default-exported component per file):
-  - `App.jsx`: owns the `transactions` state (the single source of truth, seeded with hardcoded sample data and lost on reload) and the `categories` constant. Renders the three components below and passes data down as props.
+  - `App.jsx`: owns the `transactions` state (the single source of truth, seeded with hardcoded sample data and lost on reload) and the `categories` constant. Renders the four components below and passes data down as props.
   - `Summary.jsx`: receives `transactions`; derives income, expense, and balance totals on each render.
+  - `ExpenseChart.jsx`: receives `transactions`; groups expenses by category on each render and draws a Recharts bar chart (`BarChart` with the `responsive` prop), sorted highest first. Bar colors use the Bar's `shape` prop with a `<Rectangle>`; don't use `<Cell>`, which is deprecated in Recharts 3.
   - `AddTransaction.jsx`: owns the form field state; builds a new transaction and passes it to `App` via the `onAdd` callback, which appends it with a functional `setTransactions` update.
   - `TransactionList.jsx`: receives `transactions`, `categories`, and `onDelete`; owns the type/category filter state and renders the filtered table. Each row's Delete button opens a `ConfirmDialog`; on confirm it calls `onDelete(id)`, and `App` removes the transaction.
   - `ConfirmDialog.jsx` (+ `ConfirmDialog.css`): reusable modal built on the native `<dialog>` with `showModal()`. Controlled by props: `open`, `title`, `message`, `confirmLabel` (default `"OK"`), `cancelLabel` (default `"Cancel"`; pass `null` for a single-button alert), `variant` (`"danger"` = red confirm button), `onConfirm`, `onCancel` (also fired on Esc). **Use it instead of `window.confirm` / `window.alert`.**

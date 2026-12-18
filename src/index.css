@@ -1,28 +1,35 @@
-:root {
-  --paper: #F3F5F2;
-  --surface: #FFFFFF;
-  --ink: #1B2A2F;
-  --muted: #5E6B70;
-  --rule: #D6DDD9;
-  --wash: #E6ECE8;
-  --kept: #2F6F5E;
-  --spent: #9C2F4A;
-
-  --font-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
-  --font-body: "Public Sans", "Segoe UI", system-ui, sans-serif;
-}
-
-* {
+*,
+*::before,
+*::after {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
 }
 
+:root {
+  --teal: #0F5257;
+  --teal-deep: #0B3F43;
+  --mint: #E3F1EA;
+  --mint-pale: #CFE8DC;
+  --line: #CFE3D8;
+  --gold-light: #E3C268;
+  --gold-text: #86650F;
+  --ink: #14213D;
+  --ink-soft: #4A5568;
+  --panel: #FFFFFF;
+  --danger: #B42318;
+
+  --font-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Public Sans", "Segoe UI", system-ui, sans-serif;
+
+  color-scheme: light;
+}
+
 body {
   font-family: var(--font-body);
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.5;
-  background-color: var(--paper);
+  background-color: var(--mint);
   color: var(--ink);
   -webkit-font-smoothing: antialiased;
 }
@@ -35,7 +42,7 @@ select {
 }
 
 :focus-visible {
-  outline: 2px solid var(--ink);
+  outline: 2px solid var(--teal);
   outline-offset: 2px;
 }
 
@@ -44,6 +51,7 @@ select {
   width: 1px;
   height: 1px;
   overflow: hidden;
+  clip: rect(0 0 0 0);
   clip-path: inset(50%);
   white-space: nowrap;
 }
@@ -52,7 +60,8 @@ select {
   *,
   *::before,
   *::after {
-    animation: none !important;
-    transition: none !important;
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
   }
 }

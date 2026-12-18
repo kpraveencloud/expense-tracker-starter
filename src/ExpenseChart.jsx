@@ -1,54 +1,62 @@
-import { BarChart, Bar, Rectangle, XAxis, YAxis, Tooltip, LabelList } from 'recharts'
-import { categoryColor, categoryLabel, formatMoney } from './format'
+import { formatMoney, formatCategory } from './format'
 
-// Recharts 3 deprecates <Cell>; per-bar colors go through the Bar's shape prop instead.
-const ColoredBar = (props) => <Rectangle {...props} fill={categoryColor(props.payload.name)} />;
-
-function ExpenseChart({ transactions }) {
+// One envelope per spending category. Each fills with the share of total income
+// spent in it (or share of total spending when there's no income yet).
+function ExpenseChart({ transactions, categories }) {
   const totals = {};
-  transactions
-    .filter(t => t.type === "expense")
-    .forEach(t => {
-      totals[t.category] = (totals[t.category] || 0) + t.amount;
-    });
-  const data = Object.entries(totals)
-    .map(([name, value]) => ({ name, value }))
+  let income = 0;
+  transactions.forEach(t => {
+    if (t.type === "income") income += t.amount;
+    else totals[t.category] = (totals[t.category] || 0) + t.amount;
+  });
+  const spent = Object.values(totals).reduce((sum, value) => sum + value, 0);
+  const base = income > 0 ? income : spent;
+
+  // Salary only gets an envelope if something was actually spent from it.
+  const envelopes = categories
+    .filter(name => name !== "salary" || totals[name])
+    .map(name => {
+      const value = totals[name] || 0;
+      const percent = base > 0 ? Math.min((value / base) * 100, 100) : 0;
+      return { name, value, percent };
+    })
     .sort((a, b) => b.value - a.value);
 
+  const describeShare = ({ value, percent }) => {
+    if (value === 0) return "Nothing spent yet";
+    const rounded = percent < 1 ? "Under 1%" : `${Math.round(percent)}%`;
+    return `${rounded} of ${income > 0 ? "income" : "spending"}`;
+  };
+
   return (
-    <section className="expense-chart">
-      <h2>Where it went</h2>
-      {data.length === 0 ? (
-        <p className="empty-note">Expenses you add will show up here, grouped by category.</p>
-      ) : (
-        <BarChart
-          responsive
-          layout="vertical"
-          data={data}
-          margin={{ top: 0, right: 64, bottom: 0, left: 0 }}
-          barCategoryGap={8}
-          style={{ width: '100%', height: `${data.length * 40}px` }}
-        >
-          <XAxis type="number" hide />
-          <YAxis
-            type="category"
-            dataKey="name"
-            width="auto"
-            tickFormatter={categoryLabel}
-            axisLine={false}
-            tickLine={false}
-            tick={{ fill: "#5E6B70", fontSize: 13 }}
-          />
-          <Tooltip
-            formatter={(value) => [formatMoney(value), "Spent"]}
-            labelFormatter={categoryLabel}
-            cursor={{ fill: "#E6ECE8" }}
-          />
-          <Bar dataKey="value" shape={ColoredBar} radius={[0, 4, 4, 0]}>
-            <LabelList dataKey="value" position="right" formatter={formatMoney} fill="#1B2A2F" fontSize={13} />
-          </Bar>
-        </BarChart>
-      )}
+    <section className="envelopes-section" aria-labelledby="envelopes-heading">
+      <h2 id="envelopes-heading">Envelopes</h2>
+      <p className="section-intro">
+        Each envelope fills with the share of your income spent in that category.
+      </p>
+      <ul className="envelopes">
+        {envelopes.map((envelope, index) => (
+          <li key={envelope.name} className="envelope" data-category={envelope.name}>
+            <div className="envelope-body" aria-hidden="true">
+              <div
+                className="envelope-fill"
+                style={{
+                  height: envelope.value > 0 ? `max(4px, ${envelope.percent}%)` : 0,
+                  "--i": index,
+                }}
+              />
+              <svg className="envelope-flap" viewBox="0 0 100 100" preserveAspectRatio="none">
+                <polyline points="0,0 50,58 100,0" />
+              </svg>
+            </div>
+            <div className="envelope-caption">
+              <span className="envelope-name">{formatCategory(envelope.name)}</span>
+              <span className="envelope-amount">{formatMoney(envelope.value)}</span>
+            </div>
+            <p className="envelope-share">{describeShare(envelope)}</p>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { categoryLabel } from './format'
+import { formatCategory } from './format'
 
 function AddTransaction({ categories, onAdd }) {
   const [description, setDescription] = useState("");
@@ -27,63 +27,61 @@ function AddTransaction({ categories, onAdd }) {
   };
 
   return (
-    <section className="add-transaction">
-      <h2>Add a transaction</h2>
-      <form onSubmit={handleSubmit}>
+    <section className="panel add-transaction" aria-labelledby="add-heading">
+      <h2 id="add-heading">Add a transaction</h2>
+      <form className="add-form" onSubmit={handleSubmit}>
         <fieldset className="type-toggle">
           <legend className="visually-hidden">Type</legend>
-          {["expense", "income"].map(option => (
-            <label key={option} className={`type-option type-${option}`}>
-              <input
-                type="radio"
-                name="type"
-                value={option}
-                checked={type === option}
-                onChange={(e) => setType(e.target.value)}
-              />
-              <span>{categoryLabel(option)}</span>
-            </label>
-          ))}
+          <div className="segmented">
+            {["expense", "income"].map(option => (
+              <label key={option}>
+                <input
+                  type="radio"
+                  name="type"
+                  value={option}
+                  checked={type === option}
+                  onChange={(e) => setType(e.target.value)}
+                />
+                {formatCategory(option)}
+              </label>
+            ))}
+          </div>
         </fieldset>
 
         <label className="field">
-          <span className="field-label">Description</span>
+          <span>Description</span>
           <input
             type="text"
             placeholder="e.g. Groceries"
+            required
             value={description}
             onChange={(e) => setDescription(e.target.value)}
           />
         </label>
-
-        <div className="field-row">
-          <label className="field">
-            <span className="field-label">Amount</span>
-            <span className="amount-input">
-              <span aria-hidden="true">$</span>
-              <input
-                type="number"
-                inputMode="decimal"
-                min="0"
-                step="0.01"
-                placeholder="0.00"
-                value={amount}
-                onChange={(e) => setAmount(e.target.value)}
-              />
-            </span>
-          </label>
-
-          <label className="field">
-            <span className="field-label">Category</span>
-            <select value={category} onChange={(e) => setCategory(e.target.value)}>
-              {categories.map(cat => (
-                <option key={cat} value={cat}>{categoryLabel(cat)}</option>
-              ))}
-            </select>
-          </label>
-        </div>
-
-        <button type="submit" className="primary-btn">Add {type}</button>
+        <label className="field">
+          <span>Amount</span>
+          <input
+            type="number"
+            inputMode="decimal"
+            min="0.01"
+            step="0.01"
+            placeholder="0.00"
+            required
+            value={amount}
+            onChange={(e) => setAmount(e.target.value)}
+          />
+        </label>
+        <label className="field">
+          <span>Category</span>
+          <select value={category} onChange={(e) => setCategory(e.target.value)}>
+            {categories.map(cat => (
+              <option key={cat} value={cat}>{formatCategory(cat)}</option>
+            ))}
+          </select>
+        </label>
+        <button type="submit" className="btn-primary">
+          {type === "income" ? "Add income" : "Add expense"}
+        </button>
       </form>
     </section>
   );

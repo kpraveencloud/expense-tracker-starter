@@ -22,12 +22,15 @@ There is no test framework or test script configured.
 
 - Stack: React 19 + Vite 7, plain JavaScript (JSX), ES modules. No router, no state library, no backend, no persistence.
 - `src/main.jsx` mounts `<App />` in `StrictMode`. `src/index.css` holds global styles; `src/App.css` holds component styles.
-- **All app logic lives in one component, `src/App.jsx`:**
-  - `transactions` state is seeded with hardcoded sample data and lost on reload.
-  - Transaction shape: `{ id, description, amount, type: "income" | "expense", category, date: "YYYY-MM-DD" }`. New IDs come from `Date.now()`.
-  - Form fields, type/category filters, and the `categories` list are local state/constants in the same component.
-  - Income, expense, and balance totals and the filtered list are derived on each render (not stored in state).
-- `amount` is stored as a **string** (from seed data and from the number input), and totals use `reduce((sum, t) => sum + t.amount, 0)`. Keep this in mind for any arithmetic or sorting on amounts.
+- Components live flat in `src/` (one default-exported component per file):
+  - `App.jsx`: owns the `transactions` state (the single source of truth, seeded with hardcoded sample data and lost on reload) and the `categories` constant. Renders the three components below and passes data down as props.
+  - `Summary.jsx`: receives `transactions`; derives income, expense, and balance totals on each render.
+  - `AddTransaction.jsx`: owns the form field state; builds a new transaction and passes it to `App` via the `onAdd` callback, which appends it with a functional `setTransactions` update.
+  - `TransactionList.jsx`: receives `transactions` and `categories`; owns the type/category filter state and renders the filtered table.
+- Data flows one way: state lives in `App`, children get it as props, and changes go back up through callbacks. State that only one component uses (form fields, filters) stays local to that component.
+- Transaction shape: `{ id, description, amount, type: "income" | "expense", category, date: "YYYY-MM-DD" }`. New IDs come from `Date.now()`.
+- `amount` is always a **number**. The number input returns a string, so `AddTransaction` converts it with `Number()` before calling `onAdd`. Keep new code consistent with this.
+- All components share the class names styled in `src/App.css`.
 
 ## Lint notes
 

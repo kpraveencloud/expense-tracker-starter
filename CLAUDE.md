@@ -18,6 +18,8 @@ npm run lint      # ESLint (flat config in eslint.config.js)
 
 There is no test framework or test script configured.
 
+Deploying: the `/deploy` skill (`.claude/skills/deploy/SKILL.md`) runs tests (or lint while there are no tests), then `npm run build`, then `git push new-origin HEAD:staging`.
+
 ## Architecture
 
 - Stack: React 19 + Vite 7, plain JavaScript (JSX), ES modules. Recharts is the only extra runtime dependency (for charts). No router, no state library, no backend, no persistence.

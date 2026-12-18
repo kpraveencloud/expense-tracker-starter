@@ -26,11 +26,12 @@ There is no test framework or test script configured.
   - `App.jsx`: owns the `transactions` state (the single source of truth, seeded with hardcoded sample data and lost on reload) and the `categories` constant. Renders the three components below and passes data down as props.
   - `Summary.jsx`: receives `transactions`; derives income, expense, and balance totals on each render.
   - `AddTransaction.jsx`: owns the form field state; builds a new transaction and passes it to `App` via the `onAdd` callback, which appends it with a functional `setTransactions` update.
-  - `TransactionList.jsx`: receives `transactions` and `categories`; owns the type/category filter state and renders the filtered table.
-- Data flows one way: state lives in `App`, children get it as props, and changes go back up through callbacks. State that only one component uses (form fields, filters) stays local to that component.
+  - `TransactionList.jsx`: receives `transactions`, `categories`, and `onDelete`; owns the type/category filter state and renders the filtered table. Each row's Delete button opens a `ConfirmDialog`; on confirm it calls `onDelete(id)`, and `App` removes the transaction.
+  - `ConfirmDialog.jsx` (+ `ConfirmDialog.css`): reusable modal built on the native `<dialog>` with `showModal()`. Controlled by props: `open`, `title`, `message`, `confirmLabel` (default `"OK"`), `cancelLabel` (default `"Cancel"`; pass `null` for a single-button alert), `variant` (`"danger"` = red confirm button), `onConfirm`, `onCancel` (also fired on Esc). **Use it instead of `window.confirm` / `window.alert`.**
+- Data flows one way: state lives in `App`, children get it as props, and changes go back up through callbacks (`onAdd`, `onDelete`). State that only one component uses (form fields, filters, the transaction pending deletion) stays local to that component.
 - Transaction shape: `{ id, description, amount, type: "income" | "expense", category, date: "YYYY-MM-DD" }`. New IDs come from `Date.now()`.
 - `amount` is always a **number**. The number input returns a string, so `AddTransaction` converts it with `Number()` before calling `onAdd`. Keep new code consistent with this.
-- All components share the class names styled in `src/App.css`.
+- Components share the class names styled in `src/App.css`; `ConfirmDialog` ships its own stylesheet so it stays self-contained.
 
 ## Lint notes
 

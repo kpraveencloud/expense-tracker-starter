@@ -1,24 +1,32 @@
 .confirm-dialog {
-  border: 1px solid #ddd;
-  padding: 20px;
+  border: 1px solid #D6DDD9;
+  border-radius: 14px;
+  padding: 24px;
   background: #fff;
+  color: #1B2A2F;
   width: min(400px, 90vw);
   margin: auto;
 }
 
+.confirm-dialog[open] {
+  animation: confirm-dialog-in 160ms ease-out;
+}
+
 .confirm-dialog::backdrop {
-  background: rgba(0, 0, 0, 0.4);
+  background: rgba(27, 42, 47, 0.45);
 }
 
 .confirm-dialog h3 {
-  font-size: 16px;
+  font-family: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  font-size: 19px;
+  font-weight: 600;
   margin-bottom: 8px;
 }
 
 .confirm-dialog p {
-  font-size: 14px;
-  color: #666;
-  margin-bottom: 20px;
+  font-size: 15px;
+  color: #5E6B70;
+  margin-bottom: 24px;
 }
 
 .confirm-dialog-actions {
@@ -28,24 +36,39 @@
 }
 
 .confirm-dialog-actions button {
-  padding: 8px 16px;
-  font-size: 14px;
+  padding: 9px 16px;
+  font: inherit;
+  font-weight: 600;
+  border-radius: 8px;
   cursor: pointer;
 }
 
 .confirm-dialog-cancel {
-  background: #eee;
-  border: 1px solid #ccc;
-  color: #333;
+  background: transparent;
+  border: 1px solid #D6DDD9;
+  color: #1B2A2F;
 }
 
 .confirm-dialog-confirm {
-  background: #333;
-  border: 1px solid #333;
+  background: #1B2A2F;
+  border: 1px solid #1B2A2F;
   color: #fff;
 }
 
 .confirm-dialog-confirm.danger {
-  background: #c62828;
-  border-color: #c62828;
+  background: #9C2F4A;
+  border-color: #9C2F4A;
+}
+
+@keyframes confirm-dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .confirm-dialog[open] {
+    animation: none;
+  }
 }

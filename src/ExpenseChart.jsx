@@ -1,9 +1,8 @@
-import { BarChart, Bar, Rectangle, XAxis, YAxis, Tooltip } from 'recharts'
-
-const COLORS = ["#c62828", "#1565c0", "#2e7d32", "#f9a825", "#6a1b9a", "#00838f", "#ef6c00"];
+import { BarChart, Bar, Rectangle, XAxis, YAxis, Tooltip, LabelList } from 'recharts'
+import { categoryColor, categoryLabel, formatMoney } from './format'
 
 // Recharts 3 deprecates <Cell>; per-bar colors go through the Bar's shape prop instead.
-const ColoredBar = (props) => <Rectangle {...props} fill={COLORS[props.index % COLORS.length]} />;
+const ColoredBar = (props) => <Rectangle {...props} fill={categoryColor(props.payload.name)} />;
 
 function ExpenseChart({ transactions }) {
   const totals = {};
@@ -17,19 +16,40 @@ function ExpenseChart({ transactions }) {
     .sort((a, b) => b.value - a.value);
 
   return (
-    <div className="expense-chart">
-      <h2>Expenses by Category</h2>
+    <section className="expense-chart">
+      <h2>Where it went</h2>
       {data.length === 0 ? (
-        <p className="empty-chart">No expenses yet.</p>
+        <p className="empty-note">Expenses you add will show up here, grouped by category.</p>
       ) : (
-        <BarChart responsive data={data} style={{ width: '100%', height: '300px' }}>
-          <XAxis dataKey="name" />
-          <YAxis tickFormatter={(value) => `$${value}`} />
-          <Tooltip formatter={(value) => [`$${value}`, "Spent"]} cursor={{ fill: "#f5f5f5" }} />
-          <Bar dataKey="value" shape={ColoredBar} />
+        <BarChart
+          responsive
+          layout="vertical"
+          data={data}
+          margin={{ top: 0, right: 64, bottom: 0, left: 0 }}
+          barCategoryGap={8}
+          style={{ width: '100%', height: `${data.length * 40}px` }}
+        >
+          <XAxis type="number" hide />
+          <YAxis
+            type="category"
+            dataKey="name"
+            width="auto"
+            tickFormatter={categoryLabel}
+            axisLine={false}
+            tickLine={false}
+            tick={{ fill: "#5E6B70", fontSize: 13 }}
+          />
+          <Tooltip
+            formatter={(value) => [formatMoney(value), "Spent"]}
+            labelFormatter={categoryLabel}
+            cursor={{ fill: "#E6ECE8" }}
+          />
+          <Bar dataKey="value" shape={ColoredBar} radius={[0, 4, 4, 0]}>
+            <LabelList dataKey="value" position="right" formatter={formatMoney} fill="#1B2A2F" fontSize={13} />
+          </Bar>
         </BarChart>
       )}
-    </div>
+    </section>
   );
 }
 

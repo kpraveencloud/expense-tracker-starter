@@ -29,16 +29,20 @@ function App() {
 
   return (
     <div className="app">
-      <h1>Finance Tracker</h1>
-      <p className="subtitle">Track your income and expenses</p>
+      <header className="app-header">
+        <h1>Finance tracker</h1>
+      </header>
 
       <Summary transactions={transactions} />
 
-      <ExpenseChart transactions={transactions} />
+      <div className="workspace">
+        <TransactionList transactions={transactions} categories={categories} onDelete={handleDelete} />
 
-      <AddTransaction categories={categories} onAdd={handleAdd} />
-
-      <TransactionList transactions={transactions} categories={categories} onDelete={handleDelete} />
+        <aside className="sidebar">
+          <AddTransaction categories={categories} onAdd={handleAdd} />
+          <ExpenseChart transactions={transactions} />
+        </aside>
+      </div>
     </div>
   );
 }
